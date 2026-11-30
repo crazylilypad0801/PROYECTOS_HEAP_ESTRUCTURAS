@@ -254,6 +254,7 @@ Para correrlas: `python tests/pruebas.py`.
 - **Biblioteca estándar de Python:** `dataclasses`, `enum`, `typing`, `random`, `time`, `csv`, `statistics`, `os` y `sys`.
 - **matplotlib:** únicamente para generar los gráficos comparativos en `benchmarks/graficar.py`.
 - **Apuntes y lineamientos de la asignatura CMP3002 Estructuras de Datos** (instrucciones del Proyecto 1 y de la Defensa).
+- **Antigravity Gemini Neon** (Usado para generar el código bajo nuestra revisión y supervisión).
 
 ---
 
