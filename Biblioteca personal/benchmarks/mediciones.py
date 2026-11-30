@@ -226,7 +226,7 @@ def medir_op4(cfg: dict) -> list:
 def escribir_resumen(ruta: str, filas: list, op_principal: str) -> None:
     """
     Guarda UNA fila por escenario, tamaño y candidato, solo para la operación medida
-    (op_principal). Columnas: escenario, tamano_v, candidato, repeticiones,
+    (op_principal). Columnas: escenario, tamano_n, candidato, repeticiones,
     promedio_ms, mediana_ms. Los tiempos se guardan en milisegundos por operación.
     """
     import statistics
@@ -242,7 +242,7 @@ def escribir_resumen(ruta: str, filas: list, op_principal: str) -> None:
         grupos[clave].append(valor_us / 1000.0)           # µs -> ms
     with open(ruta, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["escenario", "tamano_v", "candidato", "repeticiones", "promedio_ms", "mediana_ms"])
+        w.writerow(["escenario", "tamano_n", "candidato", "repeticiones", "promedio_ms", "mediana_ms"])
         for (esc, n, cand) in orden:
             v = grupos[(esc, n, cand)]
             w.writerow([esc, n, cand, len(v), f"{statistics.mean(v):.7f}", f"{statistics.median(v):.7f}"])
@@ -266,7 +266,7 @@ def main() -> None:
     with open(os.path.join(DIR_RESULTADOS, f"entorno{sufijo}.txt"), "w", encoding="utf-8") as f:
         f.write(f"Python {platform.python_version()} en {platform.platform()}\n")
         f.write(f"Semilla: {SEMILLA}\nConfiguración: {cfg}\n")
-        f.write("CSV: escenario, tamano_v, candidato, repeticiones, promedio_ms, mediana_ms.\n")
+        f.write("CSV: escenario, tamano_n, candidato, repeticiones, promedio_ms, mediana_ms.\n")
     print("Resultados guardados en", DIR_RESULTADOS)
 
 

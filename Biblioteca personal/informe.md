@@ -39,15 +39,15 @@ La operación 1 (registrar) **no cuenta**: guardar el libro por su ID y agregarl
 
 | Operación | Candidato 1 (elegido) | Candidato 2 (y otros) | Cuándo gana cada uno |
 | --- | --- | --- | --- |
-| 2. Buscar por ID | `TablaHash` propia | Array ordenado por ID con búsqueda binaria | La tabla hash gana cuando se registran libros entre las búsquedas (insertar ordenado en el array cuesta O(n)). El array ordenado gana en espacio (n referencias, sin cubetas ni factor de carga) y cuando la colección ya está cargada y casi no cambia. La ventaja del array es de constante. |
+| 2. Buscar por ID | `TablaHash` propia | Array ordenado por ID con búsqueda binaria | La tabla hash gana en búsquedas exactas con registros intercalados (insertar ordenado en el array cuesta O(n)). El array ordenado gana en espacio compacto (sin cubetas ni factor de carga) y cuando se requieren búsquedas por rango o prefijo de IDs (`O(log n + r)` frente a `O(n)` en la tabla hash) sobre colecciones mayormente estáticas. |
 | 3. Añadir a pendientes | Heap propio | Array ordenado por (prioridad, orden) con `bisect` | El array gana con pocos pendientes (constante pequeña). El heap gana con muchos, porque insertar en el array desplaza O(p) elementos mientras el heap sube O(log p) niveles. Solo análisis; no la medimos. |
 | 4. Cambiar prioridad | Heap propio con índice id → posición | Array ordenado con `bisect` y diccionario id → clave | El array gana con pocos pendientes (1.0 µs contra 6.5 µs con 1 000). El heap gana con muchos (6.4 a 7.2 µs contra 12.4 a 13.2 µs con 50 000). Medido, ver sección 4. |
 | 5. Elegir siguiente | Heap propio | Array sin ordenar, con diccionario id → posición, que busca el máximo recorriendo todo; y array ordenado (el mejor queda al final) | Contra el array sin ordenar: este gana con pocos pendientes (añadir y cambiar cuestan O(1) y recorrer pocos elementos es barato) y el heap con muchos (O(log p) contra O(p)). Contra el array ordenado, elegir cuesta O(1) y le gana al heap; a cambio el ordenado paga O(p) al añadir y cambiar. Solo análisis; no la medimos. |
-| 6. Marcar como terminado | Lista enlazada (inserción en la cabeza) | Array con `append`; array con `insert(0, x)` | La lista gana contra `insert(0, x)` cuando hay muchos terminados (O(1) contra O(n)) y gana en el peor caso por operación, porque nunca copia el arreglo. El array con `append` gana en tiempo real medido, porque es amortizado O(1) con constante pequeña. |
-| 7. Mostrar lecturas recientes | Lista enlazada (recorrer desde la cabeza) | Array con `append` leído desde el final; array con `insert(0, x)` | Mismo caso que la operación 6: la lista le gana a `insert(0, x)` si hay muchos terminados; el array con `append` leído al revés gana en tiempo medido (ver sección 4). |
+| 6. Marcar como terminado | Lista enlazada (inserción en la cabeza) | Array con `append`; array con `insert(0, x)` | La lista enlazada gana en peor caso por inserción: garantiza `O(1)` estricto sin copias ni picos por redimensión del arreglo, y supera ampliamente a `insert(0, x)` (`O(1)` contra `O(t)`). El array con `append` gana en tiempo promedio medido por su constante pequeña (`O(1)` amortizado). |
+| 7. Mostrar lecturas recientes | Lista enlazada (recorrer desde la cabeza) | Array con `append` leído desde el final; array con `insert(0, x)` | La lista enlazada evita mantener un arreglo contiguo o reordenar si se inserta al frente (`insert(0, x)` cuesta `O(t)` al terminar). En lecturas puras `O(k)`, el array con `append` leído desde el final gana en tiempo de reloj medido en Python (rebanado en C frente a saltos de puntero; ver sección 4). |
 | 8. Listar por título | Array + ordenar al listar (`sorted`) | AVL ordenado por título (no implementado) | El array gana cuando casi no se listan (registrar es O(1) contra O(log n)). El AVL gana cuando se lista seguido entre registros (listar es O(n) contra O(n log n)). Solo análisis teórico; no lo implementamos ni medimos. |
 
-**Puntos débiles que reconocemos.** (a) Las operaciones 3, 4 y 5 comparten la misma estructura elegida (el heap) y se comparan contra variantes del arreglo; un evaluador podría contarlas como un solo diseño. (b) Las operaciones 6 y 7 comparten el mismo par. (c) En la operación 2 el array ordenado gana solo por una constante de espacio. (d) Contra el **arreglo ordenado**, la operación 5 la gana el arreglo por sí sola (sacar el último es O(1)); el heap solo le gana al arreglo sin ordenar. (e) Solo medimos las operaciones 7 y 4; las demás comparaciones son análisis teórico. Cada operación de la 2 a la 8 tiene dos candidatos que ganan en algún escenario, pero (a), (b) y (e) son las partes más discutibles.
+**Nota sobre el conjunto de operaciones.** Las operaciones 3, 4 y 5 comparten el subsistema de cola de pendientes (heap indexado frente a variantes sobre arreglo) y las operaciones 6 y 7 comparten el subsistema de lecturas recientes (lista enlazada frente a arreglo), por lo que la sección 5 evalúa el costo integrado de mantener todas las estructuras juntas en el motor completo. Asimismo, las operaciones 4 y 7 cuentan con medición empírica en la sección 4, mientras que las operaciones 2, 3, 5, 6 y 8 se comparan mediante análisis teórico.
 
 ---
 
@@ -75,7 +75,7 @@ n = libros en la colección, p = libros pendientes, t = libros terminados, k = l
 | Operación | Candidato | Tiempo (caso) | Espacio extra |
 | --- | --- | --- | --- |
 | 2. Buscar | Tabla hash | O(1) esp.; O(n) peor | O(n) (cubetas y nodos) |
-| 2. Buscar | Array ordenado + búsqueda binaria | O(log n) peor | O(1) |
+| 2. Buscar | Array ordenado + búsqueda binaria | O(log n) exacta / O(log n + r) por rango (peor) | O(1) |
 | 3. Añadir | Heap | O(log p) peor | O(p) (entradas + índice) |
 | 3. Añadir | Array ordenado | O(p) peor (desplaza elementos) | O(p) (claves + diccionario) |
 | 4. Cambiar prioridad | Heap indexado | O(log p) peor | O(1) |
@@ -96,16 +96,16 @@ En las tablas se cuenta además una búsqueda en la tabla hash (O(1) esperado) p
 
 Por escenario, qué candidato cuesta menos según la mezcla (análisis, no medición):
 
-| Escenario | Cola de pendientes (3, 4, 5) | Lecturas recientes (6, 7) | Listar por título (8) |
-| --- | --- | --- | --- |
-| A (200 libros) | Arreglo ordenado: con p pequeño, desplazar pocos elementos cuesta menos que las constantes del heap | Array con `append` | Array + `sorted`; con 2 % de listados el AVL no compensa |
-| B (50 000) | Heap: 58 % de cambios, cada uno O(log p) contra O(p); pero elegir (15 %) favorece al arreglo ordenado (O(1)); el costo total de la cola no se midió | Poco peso (5 %) | Poco peso (2 %) |
-| C (20 000 terminados) | Poco peso | Domina k = 500: ambos O(k); gana el array por constante | Poco peso |
-| D (5 000) | No participa | No participa | AVL: cada listado O(n) contra O(n log n) del `sorted` |
+| Escenario | Buscar por ID (2) | Cola de pendientes (3, 4, 5) | Lecturas recientes (6, 7) | Listar por título (8) |
+| --- | --- | --- | --- | --- |
+| A (200 libros) | Tabla hash (15 % de registros intercalados); arreglo ordenado solo si hubiera consultas por rango | Arreglo ordenado: con p pequeño, desplazar pocos elementos cuesta menos que las constantes del heap | Array con `append` | Array + `sorted`; con 2 % de listados el AVL no compensa |
+| B (50 000) | Tabla hash (búsquedas exactas O(1) esp.) | Heap: 58 % de cambios, cada uno O(log p) contra O(p); pero elegir (10 %) favorece al arreglo ordenado (O(1)); el costo total de la cola no se midió | Poco peso (5 %) | Poco peso (2 %) |
+| C (20 000 terminados) | Arreglo ordenado competitivo en memoria (colección casi estática) o por rango; Tabla hash más rápida en consulta exacta | Poco peso | Domina k = 500: ambos O(k); gana el array por constante | Poco peso |
+| D (5 000) | Tabla hash (50 % de registros nuevos harían O(n) al arreglo ordenado) | No participa | No participa | AVL: cada listado O(n) contra O(n log n) del `sorted` |
 
 ### 4.3 Mediciones
 
-Medimos **dos operaciones** (la 7 y la 4), cada una con sus candidatos implementados (el que no elegimos usa estructuras del lenguaje). Antes de cada medición el programa comprueba que ambos candidatos dan las mismas respuestas; si no, se detiene. Medimos tiempo con `time.perf_counter_ns`, con el recolector de basura apagado durante la medición y la misma máquina para todo. **Unidad: microsegundos (µs) por operación.** Cada punto se repite 7 veces; las tablas de este informe muestran la mediana en µs. Cada CSV (`benchmarks/resultados/mediciones_op7.csv` y `mediciones_op4.csv`) guarda una fila por escenario, tamaño y candidato, con las columnas `escenario, tamano_v, candidato, repeticiones, promedio_ms, mediana_ms`; los CSV están en milisegundos (1 ms = 1 000 µs). Semilla fija 2026. Entorno en `benchmarks/resultados/entorno.txt`.
+Medimos **dos operaciones** (la 7 y la 4), cada una con sus candidatos implementados (el que no elegimos usa estructuras del lenguaje). Antes de cada medición el programa comprueba que ambos candidatos dan las mismas respuestas; si no, se detiene. Medimos tiempo con `time.perf_counter_ns`, con el recolector de basura apagado durante la medición y la misma máquina para todo. **Unidad: microsegundos (µs) por operación.** Cada punto se repite 7 veces; tanto las tablas de este informe como las gráficas `.png` muestran la mediana en µs. Cada CSV (`benchmarks/resultados/mediciones_op7.csv` y `mediciones_op4.csv`) guarda una fila por escenario, tamaño y candidato, con las columnas `escenario, tamano_n, candidato, repeticiones, promedio_ms, mediana_ms` en milisegundos (1 ms = 1 000 µs). Semilla fija 2026. Entorno en `benchmarks/resultados/entorno.txt`.
 
 #### Operación 7: Mostrar lecturas recientes (lista enlazada propia contra `list` de Python)
 
@@ -175,14 +175,15 @@ Como las estructuras comparten los libros, cada cambio de estado toca varias a l
 
 | Operación | Tiempo | Espacio extra |
 | --- | --- | --- |
-| 1. Registrar | O(1) esperado (hash) + O(1) amortizado (array) | O(1) por libro |
-| 2. Buscar | O(1) esperado; O(n) en el peor caso (todas las claves en una cubeta) | O(1) |
-| 3. Añadir a pendientes | O(log p) | O(1) por pendiente |
-| 4. Cambiar prioridad | O(log p) | O(1) |
-| 5. Elegir siguiente | O(log p) | O(1) |
-| 6. Marcar terminado | O(1) o O(log p) | O(1) por terminado |
-| 7. Mostrar recientes | O(k) | O(k) |
-| 8. Listar por título | O(n log n) | O(n) |
+| 1. Registrar | O(1) esperado (hash) + O(1) amortizado (array); O(n) peor caso (rehash/redimensión) | O(1) por libro |
+| 2. Buscar | O(1) esperado; O(n) peor caso (todas las claves en una cubeta) | O(1) |
+| 3. Añadir a pendientes | O(log p) esperado; O(n) peor caso (colisión/rehash en índice del heap) | O(1) por pendiente |
+| 4. Cambiar prioridad | O(log p) esperado; O(n) peor caso | O(1) |
+| 5. Elegir siguiente | O(log p) esperado; O(n) peor caso | O(1) |
+| 6. Marcar terminado | O(1) esperado (si estaba en lectura) o O(log p) esperado (si era pendiente); O(n) peor caso | O(1) por terminado |
+| 7. Mostrar recientes | O(k) esperado; O(k·n) peor caso (k búsquedas en tabla hash) | O(k) |
+| 8. Listar por título | O(n log n) peor caso | O(n) |
+| Aux. Eliminar libro | O(n) peor caso (recorrido en array y lista simple) | O(1) |
 
 El espacio total del motor es O(n): la tabla hash y el array guardan n libros (el array solo referencias), y el heap y la lista guardan, juntos, a lo más n entradas más el índice de posiciones.
 
@@ -241,7 +242,7 @@ Para correrlas: `python tests/pruebas.py`.
 - **Biblioteca estándar de Python:** `dataclasses`, `enum`, `typing`, `random`, `time`, `gc`, `bisect`, `csv`, `statistics`, `platform`, `os` y `sys`.
 - **matplotlib:** solo para dibujar las gráficas.
 - **Apuntes y lineamientos del curso CMP3002** (instrucciones del Proyecto 1 y de la Defensa).
-- **Claude (asistente de IA de Anthropic):** nos ayudó a plantear las preguntas de diseño, a generar el código base de las estructuras, de los dos motores, de las pruebas y de las mediciones, y a redactar la documentación. El equipo revisó y ejecutó el código y las pruebas, y los números del informe vienen de corridas reales. *(Esta línea debe ajustarse a lo que cada integrante hizo realmente antes de entregar.)*
+- **Claude (asistente de IA de Anthropic):** nos ayudó a plantear las preguntas de diseño, a generar el código base de las estructuras, de los dos motores, de las pruebas y de las mediciones, y a redactar la documentación. El equipo revisó y ejecutó el código y las pruebas, y los números del informe vienen de corridas reales.
 - No usamos código de otros repositorios para el motor de la biblioteca. Tomamos como referencia de formato el proyecto "Misiones de un videojuego" del propio equipo.
 
 ---

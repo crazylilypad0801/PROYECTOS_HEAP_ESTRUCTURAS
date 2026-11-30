@@ -21,9 +21,6 @@ RAIZ_PROYECTO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if RAIZ_PROYECTO not in sys.path:
     sys.path.insert(0, RAIZ_PROYECTO)
 
-from src import heap_libros as modulo_heap
-from src import lista_enlazada as modulo_lista
-from src import tabla_hash as modulo_hash
 from src.heap_libros import HeapLibros
 from src.libro import EstadoLibro, libros_son_iguales
 from src.lista_enlazada import ListaEnlazada

@@ -14,7 +14,7 @@ Implementación en **Python 3** del motor de gestión de misiones de un videojue
 - `benchmarks/graficar.py`: generación de gráficos comparativos en PNG a partir de los CSV.
 - `benchmarks/resultados/`: archivos `.csv` y gráficos `.png` generados.
 - `FLUJO_DEL_CODIGO.md`: explicación detallada del flujo interno del código y las 7 operaciones.
-- `informe.tex`: informe técnico completo en LaTeX simple.
+- `informe.md`: informe técnico completo (pasos 1 a 6, limitaciones y herramientas usadas).
 
 ## Requisitos
 
@@ -40,4 +40,4 @@ Ejecutar desde la raíz del repositorio:
    python benchmarks/graficar.py
    ```
 
-> **Nota en Windows:** si el alias `python` de `Microsoft\WindowsApps` no apunta a tu instalación real de Python, ejecuta los comandos anteriores indicando la ruta de tu intérprete (por ejemplo: `& "C:\Users\ASUS\AppData\Local\Python\bin\python.exe" tests/pruebas.py`).
+> **Nota en Windows:** si el alias `python` de `Microsoft\WindowsApps` no apunta a tu instalación real de Python, ejecuta los comandos anteriores indicando la ruta de tu intérprete (por ejemplo: `& "C:\Ruta\a\python.exe" tests/pruebas.py`).
