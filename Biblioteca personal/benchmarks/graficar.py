@@ -35,13 +35,13 @@ LINEA = ["-", "--"]
 
 
 def cargar(operacion: str) -> dict:
-    """Devuelve {(escenario, candidato): [(tamano, mediana_ms), ...]}."""
+    """Devuelve {(escenario, candidato): [(tamano, mediana_us), ...]}."""
     ruta = os.path.join(DIR, f"mediciones_{operacion.split('_')[0]}{SUF}.csv")
     series = defaultdict(list)
     with open(ruta, encoding="utf-8") as f:
         for fila in csv.DictReader(f):
             series[(fila["escenario"], fila["candidato"])].append(
-                (int(fila["tamano_v"]), float(fila["mediana_ms"])))
+                (int(fila["tamano_n"]), float(fila["mediana_ms"]) * 1000.0))
     return series
 
 
@@ -59,7 +59,7 @@ def main() -> None:
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlabel(UNIDAD_X[op])
-        ax.set_ylabel("Tiempo por operación (ms)")
+        ax.set_ylabel("Tiempo por operación (µs)")
         ax.set_title(titulo + "\n(mediana de las repeticiones)")
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(fontsize=8)

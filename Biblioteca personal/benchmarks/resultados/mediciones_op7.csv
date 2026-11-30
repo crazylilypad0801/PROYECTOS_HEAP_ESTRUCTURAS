@@ -1,4 +1,4 @@
-escenario,tamano_v,candidato,repeticiones,promedio_ms,mediana_ms
+escenario,tamano_n,candidato,repeticiones,promedio_ms,mediana_ms
 k=5,1000,lista_enlazada,7,0.0003504,0.0002946
 k=5,1000,list_python,7,0.0000619,0.0000507
 k=5,5000,lista_enlazada,7,0.0002958,0.0002902

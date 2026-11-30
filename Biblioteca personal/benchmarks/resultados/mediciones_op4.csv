@@ -1,4 +1,4 @@
-escenario,tamano_v,candidato,repeticiones,promedio_ms,mediana_ms
+escenario,tamano_n,candidato,repeticiones,promedio_ms,mediana_ms
 lector_casual,1000,heap_propio,7,0.0066038,0.0064937
 lector_casual,1000,arreglo_bisect,7,0.0009883,0.0009795
 lector_casual,5000,heap_propio,7,0.0059390,0.0058614

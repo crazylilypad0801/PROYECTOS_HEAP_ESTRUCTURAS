@@ -14,10 +14,9 @@ Usa estructuras de tres familias distintas:
 - `tests/pruebas.py`: pruebas unitarias, casos borde, invariantes, comparación diferencial de 12 000 operaciones al azar contra el motor lento y prueba de 7 mutantes.
 - `benchmarks/mediciones.py`: mediciones de la operación 7 (lecturas recientes) y la operación 4 (cambiar prioridad).
 - `benchmarks/graficar.py`: dibuja una gráfica por operación medida.
-- `benchmarks/resultados/`: `mediciones_op7.csv` y `mediciones_op4.csv` (una fila por escenario, tamaño y candidato, con las columnas `escenario, tamano_v, candidato, repeticiones, promedio_ms, mediana_ms`; tiempos en milisegundos), `entorno.txt` y las gráficas `.png`.
+- `benchmarks/resultados/`: `mediciones_op7.csv` y `mediciones_op4.csv` (una fila por escenario, tamaño y candidato, con las columnas `escenario, tamano_n, candidato, repeticiones, promedio_ms, mediana_ms`; tiempos en milisegundos), `entorno.txt` y las gráficas `.png`.
 - `informe.md`: informe técnico (pasos 1 a 6, lo que las pruebas y mediciones no demuestran, y herramientas usadas).
 - `FLUJO_DEL_CODIGO.md`: explicación del flujo interno del código y de las operaciones.
-- `DECISIONES.md`: registro de decisiones del equipo.
 
 ## Requisitos
 
